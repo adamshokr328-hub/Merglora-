@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MERGLORA WINTER EDITION</title>
+<style>
+/* MERGLORA MERGE EFFECTS */
+
+  
+
+
+  .combo-popup{
+  position:fixed;
+  top:35%;
+  left:50%;
+  transform:translate(-50%,-50%) scale(.3);
+  z-index:4000;
+  color:#ffe66d;
+  font-size:34px;
+  font-weight:900;
+  text-shadow:0 0 12px #ff9900,0 0 25px #ffcc00;
+  pointer-events:none;
+  animation:comboShow .8s ease forwards;
+}
+
+@keyframes comboShow{
+  0%{transform:translate(-50%,-50%) scale(.3);opacity:0}
+  35%{transform:translate(-50%,-50%) scale(1.3);opacity:1}
+  70%{transform:translate(-50%,-50%) scale(1);opacity:1}
+  100%{transform:translate(-50%,-80%) scale(1.2);opacity:0}
+}
+<style>
+  /* MERGLORA MERGE EFFECTS */
+.merge-cell{
+  animation:mergeGlow .55s ease;
+}
+
+@keyframes mergeGlow{
+  0%{transform:scale(1);box-shadow:0 0 0 transparent}
+  45%{transform:scale(1.13);box-shadow:0 0 28px #fff,0 0 18px #4deaff}
+  100%{transform:scale(1);box-shadow:0 0 0 transparent}
+}
+
+.merge-particle{
+  position:fixed;
+  z-index:3000;
+  pointer-events:none;
+  font-size:24px;
+  animation:particleFly .75s ease-out forwards;
+}
+
+@keyframes particleFly{
+  0%{transform:translate(0,0) scale(.5);opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) scale(1.5);opacity:0}
+}
+
+.coin-float{
+  position:fixed;
+  z-index:3001;
+  pointer-events:none;
+  color:#ffe27a;
+  font-size:20px;
+  font-weight:bold;
+  text-shadow:0 0 8px #ffcf42;
+  animation:coinFly 1s ease-out forwards;
+}
+
+@keyframes coinFly{
+  0%{transform:translateY(0) scale(.6);opacity:0}
+  20%{opacity:1}
+  100%{transform:translateY(-75px) scale(1.3);opacity:0}
+    }
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ padding:14px;
+ min-height:100vh;
+ color:white;
+ font-family:Arial,sans-serif;
+ overflow-x:hidden;
+ background:
+ radial-gradient(ellipse at 20% 10%,#28618a 0%,transparent 40%),
+ radial-gradient(ellipse at 90% 80%,#174b70 0%,transparent 45%),
+ linear-gradient(160deg,#061222,#102f50,#071b32);
+}
+
+header{text-align:center}
+header h1{
+ color:#8beaff;
+ font-size:30px;
+ margin:8px;
+ text-shadow:0 0 15px #38cfff;
+}
+.subtitle{color:#d6f5ff}
+
+.hud{
+ display:flex;
+ gap:7px;
+ margin:18px 0;
+}
+.hud div{
+ flex:1;
+ text-align:center;
+ padding:12px 5px;
+ background:#173754dd;
+ border:1px solid #75cfff66;
+ border-radius:12px;
+ font-size:14px;
+ box-shadow:0 4px 12px #00101d66;
+}
+
+.mission,.panel{
+ background:#173754e8;
+ padding:14px;
+ border-radius:14px;
+ margin-bottom:14px;
+ border:1px solid #75cfff66;
+}
+
+button{
+ background:linear-gradient(135deg,#078dbb,#075a91);
+ color:white;
+ border:1px solid #71dcff55;
+ padding:12px;
+ border-radius:10px;
+ font-size:15px;
+ cursor:pointer;
+}
+button:active{transform:scale(.96)}
+
+.actions{
+ display:flex;
+ gap:9px;
+ margin-bottom:14px;
+}
+.actions button{flex:1}
+
+.board{
+ display:grid;
+ grid-template-columns:repeat(5,minmax(0,1fr));
+ gap:7px;
+ padding:9px;
+ background:linear-gradient(145deg,#d9f5ff,#8cc9e8);
+ border:3px solid #effcff;
+ border-radius:18px;
+ box-shadow:0 0 22px #9ceaff55,inset 0 0 12px #397fa0;
+}
+
+.cell{
+ aspect-ratio:1;
+ min-width:0;
+ background:linear-gradient(145deg,#285578,#163650);
+ border:2px solid #7bb9d6;
+ border-radius:11px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ flex-direction:column;
+ position:relative;
+ touch-action:none;
+ user-select:none;
+ box-shadow:inset 0 2px 5px #ffffff22;
+}
+.cell.dragging{opacity:.2}
+
+.food{
+ display:block;
+ line-height:1;
+ transition:.25s;
+ filter:drop-shadow(0 3px 2px #00101d88);
+}
+.value{
+ color:#a8f1ff;
+ font-size:11px;
+ font-weight:bold;
+ margin-top:5px;
+}
+
+.info{
+ text-align:center;
+ color:#d6f5ff;
+ margin:15px 0;
+ min-height:22px;
+}
+
+.gold .food{filter:sepia(1) saturate(3)}
+.rainbow .food{filter:hue-rotate(100deg) saturate(2)}
+.ice .food{filter:brightness(1.3) hue-rotate(150deg)}
+
+.drag-ghost{
+ position:fixed;
+ z-index:99999;
+ pointer-events:none;
+ width:85px;
+ height:85px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border:2px solid #a9f0ff;
+ border-radius:16px;
+ background:#183b5c;
+ transform:translate(-50%,-50%);
+}
+
+/* الثلج */
+.snow{
+ position:fixed;
+ top:-20px;
+ z-index:1000;
+ pointer-events:none;
+ color:white;
+ animation:fall linear forwards;
+ text-shadow:0 0 9px white;
+}
+@keyframes fall{
+ to{
+  transform:translateY(110vh) rotate(360deg);
+  opacity:.15;
+ }
+}
+
+.snow-bank{
+ position:fixed;
+ z-index:999;
+ pointer-events:none;
+ bottom:0;
+ height:22px;
+ width:100%;
+ background:linear-gradient(white,#c8eaff);
+ border-radius:50% 50% 0 0;
+ box-shadow:0 -5px 18px #dff6ff;
+}
+.snow-bank.top{
+ top:0;
+ bottom:auto;
+ height:13px;
+}
+
+/* المتجر */
+.shop{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:1500;
+ background:#000d;
+ overflow-y:auto;
+ padding:15px;
+}
+.shop-box{
+ max-width:500px;
+ margin:20px auto;
+ background:#102944;
+ border:2px solid #79e4ff;
+ border-radius:18px;
+ padding:16px;
+}
+.shop-grid{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:10px;
+}
+.shop-item{
+ background:#1b3b5c;
+ padding:12px;
+ text-align:center;
+ border-radius:12px;
+ border:1px solid #3b668a;
+}
+.shop-icon{font-size:35px;margin:8px}
+.shop-item button{width:100%;margin-top:8px}
+.close{width:100%;margin-top:15px;background:#a52b42}
+
+/* شاشة الفوز */
+.win-screen{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:2000;
+ background:#00101ddd;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+}
+.win-box{
+ width:100%;
+ max-width:360px;
+ text-align:center;
+ padding:28px 18px;
+ border:2px solid #8beaff;
+ border-radius:25px;
+ background:linear-gradient(145deg,#123c61,#071a35);
+ box-shadow:0 0 35px #35d9ff88;
+ animation:winPop .5s ease;
+}
+.win-crown{
+ font-size:75px;
+ animation:crownMove 1s infinite alternate;
+}
+.win-box h2{
+ color:#8beaff;
+ font-size:34px;
+}
+.win-reward{
+ font-size:24px;
+ color:#ffe27a;
+ margin:20px;
+}
+.win-stars{
+ font-size:25px;
+ margin:15px;
+}
+.win-box button{
+ width:100%;
+ margin-top:12px;
+ background:linear-gradient(135deg,#08a6ce,#08618e);
+}
+@keyframes winPop{
+ from{transform:scale(.5);opacity:0}
+ to{transform:scale(1);opacity:1}
+}
+@keyframes crownMove{
+ to{transform:translateY(-12px) rotate(8deg)}
+}
+
+@media(max-width:380px){
+ body{padding:8px}
+ .board{gap:5px;padding:6px}
+ .cell{border-radius:8px}
+ .value{font-size:10px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>❄️ MERGLORA ❄️</h1>
+ <div class="subtitle">WINTER FOOD ADVENTURE</div>
+</header>
+
+<div class="hud">
+ <div>🪙 Coins<br><b id="coins">0</b></div>
+ <div>⭐ الدمج<br><b id="merges">0</b></div>
+ <div>🌍 Level<br><b id="level">1</b></div>
+</div>
+
+<div class="mission">
+ <b>🎯 المهمة</b>
+ <p id="missionText"></p>
+ <div>التقدم: <span id="progress">0</span></div>
+</div>
+
+<div class="actions">
+ <button onclick="openShop()">🛒 المتجر</button>
+ <button onclick="saveGame()">💾 حفظ</button>
+</div>
+
+<div class="board" id="board"></div>
+
+<div class="info" id="message">
+ اسحب أكلة فوق أكلة مطابقة!
+</div>
+
+<div class="actions">
+ <button onclick="resetBoard()">🔄 لوحة جديدة</button>
+ <button onclick="toggleSound()" id="soundButton">🔊 الصوت ON</button>
+</div>
+
+<div class="snow-bank top"></div>
+<div class="snow-bank"></div>
+
+<!-- شاشة الفوز -->
+<div class="win-screen" id="winScreen">
+ <div class="win-box">
+  <div class="win-crown">🏆</div>
+  <h2>LEVEL UP!</h2>
+  <p id="winLevel">وصلت للمستوى 2</p>
+  <div class="win-reward">🪙 +50 COINS</div>
+  <div class="win-stars">✨ ⭐ ❄️ ⭐ ✨</div>
+  <button onclick="closeWinScreen()">استمرار اللعب 🚀</button>
+ </div>
+</div>
+
+<!-- المتجر -->
+<div class="shop" id="shop">
+ <div class="shop-box">
+  <h2>🎄 MERGLORA SHOP</h2>
+  <p>🪙 رصيدك: <b id="shopCoins">0</b></p>
+
+  <h3>🍕 أكلات جديدة</h3>
+  <div class="shop-grid" id="foodShop"></div>
+
+  <h3>✨ الأشكال الخاصة</h3>
+  <div class="shop-grid" id="skinShop"></div>
+
+  <button class="close" onclick="closeShop()">إغلاق المتجر</button>
+ </div>
+</div>
+
+<script>
+const foods=[
+ {name:"برجر",icon:"🍔"},
+ {name:"بيتزا",icon:"🍕"},
+ {name:"بطاطس",icon:"🍟"},
+ {name:"دونات",icon:"🍩"},
+ {name:"ساندويتش",icon:"🥪"},
+ {name:"آيس كريم",icon:"🍦"},
+ {name:"كيك",icon:"🎂"},
+ {name:"هوت دوج",icon:"🌭"},
+ {name:"تاكو",icon:"🌮"},
+ {name:"كوكيز",icon:"🍪"},
+ {name:"سوشي",icon:"🍣"},
+ {name:"شوكولاتة",icon:"🍫"},
+ {name:"بان كيك",icon:"🥞"},
+ {name:"وافل",icon:"🧇"},
+ {name:"كرواسون",icon:"🥐"},
+ {name:"كب كيك",icon:"🧁"},
+ {name:"بطيخ",icon:"🍉"},
+ {name:"تفاح",icon:"🍎"},
+ {name:"فشار",icon:"🍿"},
+ {name:"تارت",icon:"🥧"}
+];
+
+const skins=[
+ {id:"gold",name:"Golden",price:250,description:"الذهبي"},
+ {id:"rainbow",name:"Rainbow",price:400,description:"قوس قزح"},
+ {id:"ice",name:"Ice",price:550,description:"الجليدي"}
+];
+
+const BOARD_SIZE=25;
+const SAVE_KEY="merglora_v2_save";
+
+let board=[];
+let coins=0,merges=0,level=1,progress=0;
+  let combo=0;
+let lastMergeTime=0;
+let comboTimer=null;
+let unlockedFoods=[0];
+let ownedSkins=[];
+let selectedSkin="normal";
+let soundOn=true;
+let dragged=-1,ghost=null;
+let audioContext=null;
+
+function missionTarget(){
+ return Math.min(5+level*2,50);
+}
+
+function randomFood(){
+ const available=unlockedFoods.length?unlockedFoods:[0];
+ return {
+  type:available[Math.floor(Math.random()*available.length)],
+  value:2
+ };
+}
+
+function foodSize(value){
+ return Math.min(27+Math.log2(value/2)*7,55);
+}
+
+function update(){
+ document.getElementById("coins").textContent=coins;
+ document.getElementById("merges").textContent=merges;
+ document.getElementById("level").textContent=level;
+ document.getElementById("progress").textContent=progress;
+ document.getElementById("missionText").textContent=
+ "اجمع "+missionTarget()+" عمليات دمج للانتقال للمستوى التالي";
+}
+
+function message(t){
+ document.getElementById("message").textContent=t;
+}
+
+function draw(){
+ const area=document.getElementById("board");
+ area.innerHTML="";
+
+ board.forEach((item,index)=>{
+  const cell=document.createElement("div");
+  cell.className="cell";
+  cell.dataset.index=index;
+
+  if(item && foods[item.type]){
+   const food=document.createElement("div");
+   food.className="food";
+   food.textContent=foods[item.type].icon;
+   food.style.fontSize=foodSize(item.value)+"px";
+
+   const value=document.createElement("div");
+   value.className="value";
+   value.textContent=item.value;
+
+   cell.append(food,value);
+
+   cell.addEventListener("pointerdown",e=>{
+    if(dragged!==-1)return;
+
+    dragged=index;
+    cell.classList.add("dragging");
+
+    ghost=document.createElement("div");
+    ghost.className="drag-ghost";
+
+    const icon=document.createElement("span");
+    icon.textContent=foods[item.type].icon;
+    icon.style.fontSize=foodSize(item.value)+"px";
+    ghost.appendChild(icon);
+
+    document.body.appendChild(ghost);
+    moveGhost(e.clientX,e.clientY);
+    e.preventDefault();
+   });
+  }
+
+  area.appendChild(cell);
+ });
+
+ area.className="board "+selectedSkin;
+}
+
+function moveGhost(x,y){
+ if(!ghost)return;
+ ghost.style.left=x+"px";
+ ghost.style.top=y+"px";
+}
+
+document.addEventListener("pointermove",e=>{
+ if(dragged<0)return;
+ moveGhost(e.clientX,e.clientY);
+ e.preventDefault();
+},{passive:false});
+
+document.addEventListener("pointerup",e=>{
+ if(dragged<0)return;
+
+ const from=dragged;
+ const target=document.elementFromPoint(e.clientX,e.clientY);
+ const cell=target?.closest(".cell");
+
+ if(cell)merge(from,Number(cell.dataset.index));
+
+ cleanupDrag();
+});
+
+document.addEventListener("pointercancel",cleanupDrag);
+
+function cleanupDrag(){
+ if(ghost)ghost.remove();
+ ghost=null;
+ dragged=-1;
+ draw();
+}
+
+function createMergeEffect(index){
+ const cell=document.querySelector(
+  '.cell[data-index="'+index+'"]'
+ );
+
+ if(!cell)return;
+
+ cell.classList.remove("merge-cell");
+ void cell.offsetWidth;
+ cell.classList.add("merge-cell");
+
+ const rect=cell.getBoundingClientRect();
+ const symbols=["❄️","✨","🪙","⭐","✦"];
+
+ for(let i=0;i<12;i++){
+  const particle=document.createElement("div");
+  particle.className="merge-particle";
+  particle.textContent=symbols[
+   Math.floor(Math.random()*symbols.length)
+  ];
+
+  particle.style.left=(rect.left+rect.width/2)+"px";
+  particle.style.top=(rect.top+rect.height/2)+"px";
+  particle.style.setProperty("--dx",(Math.random()*150-75)+"px");
+  particle.style.setProperty("--dy",(Math.random()*150-75)+"px");
+
+  document.body.appendChild(particle);
+  setTimeout(()=>particle.remove(),800);
+ }
+
+ const coin=document.createElement("div");
+ coin.className="coin-float";
+ coin.textContent="+5 🪙";
+ coin.style.left=(rect.left+rect.width/2-20)+"px";
+ coin.style.top=(rect.top+rect.height/2)+"px";
+
+ document.body.appendChild(coin);
+ setTimeout(()=>coin.remove(),1100);
+}
+function updateCombo(){
+  const now=Date.now();
+
+  if(now-lastMergeTime<=3000){
+    combo++;
+  }else{
+    combo=1;
+  }
+
+  lastMergeTime=now;
+
+  clearTimeout(comboTimer);
+
+  comboTimer=setTimeout(()=>{
+    combo=0;
+  },3000);
+
+  return combo;
+    }
+  function showComboEffect(number){
+  if(number<2)return;
+
+  const popup=document.createElement("div");
+  popup.className="combo-popup";
+  popup.textContent="🔥 COMBO x"+number;
+
+  document.body.appendChild(popup);
+
+  setTimeout(()=>popup.remove(),850);
+  }
+  function showComboEffect(number){
+  if(number<2)return;
+
+  const popup=document.createElement("div");
+  popup.className="combo-popup";
+  popup.textContent="🔥 COMBO x"+number;
+
+  document.body.appendChild(popup);
+  setTimeout(()=>popup.remove(),850);
+  }
+function merge(from,to){
+ if(from===to)return;
+
+ const a=board[from];
+ const b=board[to];
+
+ if(!a)return;
+
+ if(!b){
+  board[to]=a;
+  board[from]=randomFood();
+  message("تم نقل الأكلة!");
+  draw();
+  saveGame();
+  return;
+ }
+
+ if(a.type!==b.type||a.value!==b.value){
+  message("اختار نفس الأكلة ونفس الرقم!");
+  return;
+ }
+
+ board[to]={
+  type:a.type,
+  value:a.value*2
+ };
+
+ board[from]=randomFood();
+
+ const currentCombo=updateCombo();
+showComboEffect(currentCombo);
+coins+=5*currentCombo;
+merges++;
+progress++;
+
+playMergeSound();
+
+if(currentCombo>=2){
+  message("🔥 COMBO x"+currentCombo+"! ربحت "+(5*currentCombo)+" Coins!");
+}else{
+  message(a.value+" + "+b.value+" = "+(a.value*2));
+}
+
+ if(progress>=missionTarget()){
+  levelUp();
+ }
+update();
+draw();
+createMergeEffect(to);
+saveGame();
+ 
+ 
+ 
+}
+
+function levelUp(){
+ level++;
+ progress=0;
+ coins+=50;
+
+ let reward="";
+
+ const newFood=level-1;
+
+ if(newFood<foods.length&&!unlockedFoods.includes(newFood)){
+  unlockedFoods.push(newFood);
+  reward=" وفتحت أكلة جديدة: "+foods[newFood].icon+" "+foods[newFood].name;
+ }
+
+ playVictorySound();
+ showWinScreen();
+
+ message("🏆 فوز! وصلت للمستوى "+level+reward);
+}
+
+function showWinScreen(){
+ document.getElementById("winLevel").textContent=
+ "وصلت للمستوى "+level;
+ document.getElementById("winScreen").style.display="flex";
+}
+
+function closeWinScreen(){
+ document.getElementById("winScreen").style.display="none";
+}
+
+function getAudio(){
+ const AudioClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioClass)return null;
+
+ if(!audioContext)audioContext=new AudioClass();
+
+ if(audioContext.state==="suspended"){
+  audioContext.resume();
+ }
+
+ return audioContext;
+}
+
+function playTone(freq,start,duration,volume,type){
+ if(!soundOn)return;
+
+ try{
+  const ctx=getAudio();
+  if(!ctx)return;
+
+  const osc=ctx.createOscillator();
+  const gain=ctx.createGain();
+
+  osc.type=type||"sine";
+  osc.frequency.setValueAtTime(freq,ctx.currentTime+start);
+
+  gain.gain.setValueAtTime(.001,ctx.currentTime+start);
+  gain.gain.linearRampToValueAtTime(
+   volume,ctx.currentTime+start+.025
+  );
+  gain.gain.exponentialRampToValueAtTime(
+   .001,ctx.currentTime+start+duration
+  );
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.start(ctx.currentTime+start);
+  osc.stop(ctx.currentTime+start+duration+.03);
+ }catch(e){}
+}
+
+function playMergeSound(){
+ playTone(620,0,.12,.045,"sine");
+}
+
+function playVictorySound(){
+ if(!soundOn)return;
+
+ const notes=[
+  [523,0],
+  [659,.12],
+  [784,.24],
+  [1046,.40],
+  [784,.62],
+  [1046,.78],
+  [1318,.96]
+ ];
+
+ notes.forEach(n=>{
+  playTone(n[0],n[1],.28,.09,"triangle");
+ });
+}
+
+function resetBoard(){
+ if(!confirm("هل تريد تغيير كل الأكل الموجود؟"))return;
+
+ board=Array.from({length:BOARD_SIZE},()=>randomFood());
+ draw();
+ message("تم إنشاء لوحة جديدة!");
+ saveGame();
+}
+
+function toggleSound(){
+ soundOn=!soundOn;
+
+ document.getElementById("soundButton").textContent=
+ soundOn?"🔊 الصوت ON":"🔇 الصوت OFF";
+
+ saveGame();
+}
+
+function openShop(){
+ document.getElementById("shop").style.display="block";
+ renderShop();
+}
+
+function closeShop(){
+ document.getElementById("shop").style.display="none";
+}
+
+function renderShop(){
+ document.getElementById("shopCoins").textContent=coins;
+
+ const foodShop=document.getElementById("foodShop");
+ foodShop.innerHTML="";
+
+ foods.forEach((food,index)=>{
+  if(unlockedFoods.includes(index))return;
+
+  const price=(index+1)*100;
+  const card=document.createElement("div");
+  card.className="shop-item";
+
+  card.innerHTML=
+   '<div class="shop-icon">'+food.icon+'</div>'+
+   '<b>'+food.name+'</b>'+
+   '<p>🪙 '+price+'</p>';
+
+  const btn=document.createElement("button");
+  btn.textContent="شراء";
+  btn.onclick=()=>buyFood(index,price);
+
+  card.appendChild(btn);
+  foodShop.appendChild(card);
+ });
+
+ const skinShop=document.getElementById("skinShop");
+ skinShop.innerHTML="";
+
+ skins.forEach(skin=>{
+  const owned=ownedSkins.includes(skin.id);
+  const selected=selectedSkin===skin.id;
+
+  const card=document.createElement("div");
+  card.className="shop-item";
+
+  card.innerHTML=
+   '<div class="shop-icon">✨</div>'+
+   '<b>'+skin.name+'</b>'+
+   '<p>'+skin.description+'</p>'+
+   '<p>🪙 '+skin.price+'</p>';
+
+  const btn=document.createElement("button");
+  btn.textContent=selected?"مفعّل":owned?"اختيار":"شراء";
+
+  btn.onclick=()=>{
+   if(!owned){
+    if(coins<skin.price){
+     message("عملاتك غير كافية!");
+     return;
+    }
+
+    coins-=skin.price;
+    ownedSkins.push(skin.id);
+   }
+
+   selectedSkin=skin.id;
+   draw();
+   update();
+   saveGame();
+   renderShop();
+  };
+
+  card.appendChild(btn);
+  skinShop.appendChild(card);
+ });
+}
+
+function buyFood(index,price){
+ if(unlockedFoods.includes(index))return;
+
+ if(coins<price){
+  message("عملاتك غير كافية!");
+  return;
+ }
+
+ coins-=price;
+ unlockedFoods.push(index);
+
+ message("🎉 اشتريت "+foods[index].name+"!");
+ update();
+ saveGame();
+ renderShop();
+}
+
+function saveGame(){
+ try{
+  localStorage.setItem(SAVE_KEY,JSON.stringify({
+   board,coins,merges,level,progress,
+   unlockedFoods,ownedSkins,selectedSkin,soundOn
+  }));
+ }catch(e){
+  message("تعذر حفظ اللعبة!");
+ }
+}
+
+function loadGame(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(SAVE_KEY));
+  if(!saved||!Array.isArray(saved.board))return false;
+
+  board=saved.board.slice(0,BOARD_SIZE);
+
+  while(board.length<BOARD_SIZE){
+   board.push(randomFood());
+  }
+
+  coins=saved.coins||0;
+  merges=saved.merges||0;
+  level=Math.max(1,saved.level||1);
+  progress=saved.progress||0;
+
+  unlockedFoods=Array.isArray(saved.unlockedFoods)
+   ?saved.unlockedFoods.filter(i=>
+    Number.isInteger(i)&&i>=0&&i<foods.length
+   )
+   :[0];
+
+  if(!unlockedFoods.includes(0))unlockedFoods.push(0);
+
+  ownedSkins=Array.isArray(saved.ownedSkins)
+   ?saved.ownedSkins:[];
+  selectedSkin=saved.selectedSkin||"normal";
+  soundOn=saved.soundOn!==false;
+
+  board=board.map(item=>{
+   if(!item||!Number.isInteger(item.type)||!foods[item.type]){
+    return randomFood();
+   }
+   return item;
+  });
+
+  return true;
+ }catch(e){
+  return false;
+ }
+}
+
+/* تساقط الثلج */
+function createSnow(){
+ const snow=document.createElement("div");
+ snow.className="snow";
+ snow.textContent=Math.random()>.5?"❄":"✻";
+ snow.style.left=Math.random()*100+"vw";
+ snow.style.fontSize=(10+Math.random()*18)+"px";
+ snow.style.animationDuration=(6+Math.random()*8)+"s";
+
+ document.body.appendChild(snow);
+ setTimeout(()=>snow.remove(),15000);
+}
+
+setInterval(createSnow,450);
+
+/* تشغيل اللعبة */
+if(!loadGame()){
+ board=Array.from({length:BOARD_SIZE},()=>randomFood());
+}
+
+draw();
+update();
+
+document.getElementById("soundButton").textContent=
+ soundOn?"🔊 الصوت ON":"🔇 الصوت OFF";
+</script>
+
+</body>
+</html>
